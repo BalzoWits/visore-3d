@@ -1,9 +1,9 @@
 // Visore 3D: apre un modello 3D e lo mostra, con i colori dei 3MF e tutti i piatti.
 // Clic su un oggetto: i suoi dati; trascinando l'oggetto selezionato lo si sposta.
 import * as THREE from 'three';
-import { loadModel, DEFAULT_COLOR } from './loaders.js?v=mxoj18gf';
-import { openEdges } from './mesh.js?v=mxoj18gf';
-import { View } from './view.js?v=mxoj18gf';
+import { loadModel, DEFAULT_COLOR } from './loaders.js?v=mxoksskt';
+import { openEdges } from './mesh.js?v=mxoksskt';
+import { View } from './view.js?v=mxoksskt';
 
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 1) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -197,6 +197,8 @@ async function readFile(f) { openFile(f.name, await f.arrayBuffer()); }
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ''; });
 $('open').addEventListener('click', () => $('file').click());
 $('open2').addEventListener('click', () => $('file').click());
+// iPhone/iPad: Safari non conosce .stl/.3mf e col filtro li mostra in grigio, non selezionabili: niente filtro
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('file').removeAttribute('accept');
 $('plate').addEventListener('change', () => openFile(st.name, st.buffer, $('plate').value || null));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => frameView(b.dataset.view)));
 const stage = document.querySelector('.stage');
