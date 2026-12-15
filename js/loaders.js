@@ -207,7 +207,7 @@ function from3MF(buffer, plateWanted) {
   const byExtruder = settings.hasExtruders;
   const slotMap = new Map(); // chiave -> { name, color, chunks: [] }
   const slot = (key, name, color) => {
-    if (!slotMap.has(key)) slotMap.set(key, { name, color, chunks: [], n: 0 });
+    if (!slotMap.has(key)) slotMap.set(key, { name, color, chunks: [], objs: [], n: 0 });
     return slotMap.get(key);
   };
   const filamentSlot = ext => slot('f' + ext, 'Filamento ' + ext, settings.colors[ext - 1] || DEFAULT_COLOR);
@@ -281,24 +281,28 @@ function from3MF(buffer, plateWanted) {
       const a = tri[t * 3], b = tri[t * 3 + (flip ? 2 : 1)], c = tri[t * 3 + (flip ? 1 : 2)];
       if (a >= nVx || b >= nVx || c >= nVx) continue;
       sl.chunks.push(verts[a * 3], verts[a * 3 + 1], verts[a * 3 + 2], verts[b * 3], verts[b * 3 + 1], verts[b * 3 + 2], verts[c * 3], verts[c * 3 + 1], verts[c * 3 + 2]);
+      sl.objs.push(ctx.item);
     }
   };
 
+  // un oggetto per ogni elemento del piatto (istanze comprese)
+  const objects = [];
   for (const it of items) {
     if (it.getAttribute('printable') === '0') continue;
     const id = it.getAttribute('objectid');
     if (!onPlate(id)) continue;
     const sub = it.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06', 'path') || it.getAttribute('p:path');
-    walk(sub ? getModel(sub) : root, id, parseTransform(it.getAttribute('transform')), { depth: 0, objectId: id, partId: null });
+    const model = sub ? getModel(sub) : root;
+    const sett = settings.objects.get(id), el = model.objects.get(id);
+    objects.push({ name: (sett && sett.name) || (el && el.getAttribute('name')) || 'Oggetto ' + (objects.length + 1) });
+    walk(model, id, parseTransform(it.getAttribute('transform')), { depth: 0, objectId: id, partId: null, item: objects.length - 1 });
   }
 
-  let slots = [...slotMap.values()].filter(s => s.chunks.length).map(s => ({ name: s.name, color: s.color, pos: new Float32Array(s.chunks) }));
+  let slots = [...slotMap.values()].filter(s => s.chunks.length).map(s => ({ name: s.name, color: s.color, pos: new Float32Array(s.chunks), obj: Uint16Array.from(s.objs) }));
   if (!slots.length) throw new Error('Il 3MF non contiene triangoli da mostrare.');
   // filamenti in ordine di numero
   slots.sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true }));
-  // un colore solo: si divide nei pezzi staccati, come per gli STL (ognuno si potra' colorare a parte)
-  if (slots.length === 1) slots = splitParts(slots[0].pos, 'Parte', slots[0].color);
-  return { slots, plates: plates.map(p => ({ id: p.id, name: p.name })), plate: plate ? plate.id : null };
+  return { slots, objects, plates: plates.map(p => ({ id: p.id, name: p.name })), plate: plate ? plate.id : null };
 }
 
 /** Impostazioni dello slicer: colori dei filamenti, estrusore di oggetti e parti, piatti. */

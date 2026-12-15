@@ -3,11 +3,28 @@
   --panel: #1b1b1f;
   --panel-2: #24242a;
   --line: #34343c;
+  --line-hi: #4b4b56;
   --text: #ececf1;
   --muted: #9a9aa6;
   --accent: #e8c27a;
   --accent-ink: #1d1608;
+  --overlay: rgba(27, 27, 31, .9);
+  --bad: #ff9a9d;
   color-scheme: dark;
+}
+:root[data-theme=light] {
+  --bg: #e8e8ed;
+  --panel: #ffffff;
+  --panel-2: #f2f2f5;
+  --line: #d6d6de;
+  --line-hi: #b5b5c0;
+  --text: #1d1d22;
+  --muted: #676774;
+  --accent: #e2b45f;
+  --accent-ink: #2a1d05;
+  --overlay: rgba(255, 255, 255, .92);
+  --bad: #c62f35;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -23,43 +40,53 @@ body {
 }
 .brand { font-weight: 700; font-size: 17px; white-space: nowrap; }
 .logo { color: var(--accent); margin-right: 4px; }
-.top-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 select {
-  font: inherit; padding: 6px 9px; max-width: 46vw;
+  font: inherit; padding: 6px 9px; max-width: 42vw;
   background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
 }
 button {
   font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line);
   border-radius: 8px; padding: 7px 10px; cursor: pointer;
 }
-button:hover { border-color: #4b4b56; }
+button:hover { border-color: var(--line-hi); }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; white-space: nowrap; }
+button.icon { width: 36px; padding: 6px 0; font-size: 16px; line-height: 1.2; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; pointer-events: auto; }
+:root[data-theme=light] button.link { color: #9a6a12; }
 
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 #c { display: block; width: 100%; height: 100%; touch-action: none; }
+#c.dragging { cursor: grabbing; }
 .views { position: absolute; right: 12px; top: 12px; display: flex; gap: 4px; }
-.views button { background: rgba(27,27,31,.9); padding: 5px 9px; font-size: 12.5px; }
+.views button { background: var(--overlay); padding: 5px 9px; font-size: 12.5px; }
 .info {
   position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
-  background: rgba(27,27,31,.9); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px;
+  background: var(--overlay); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px;
   font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums;
 }
 .info b { color: var(--text); font-weight: 600; }
+.info .name { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info .sw { display: inline-flex; gap: 3px; }
-.info .sw i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,.2); }
+.info .sw i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line-hi); }
 .info .mesh { background: none; border: 0; padding: 0; font-size: inherit; color: var(--muted); cursor: default; }
-.info .mesh.open { color: #ff9a9d; text-decoration: underline dotted; cursor: pointer; }
+.info .mesh.open { color: var(--bad); text-decoration: underline dotted; cursor: pointer; }
+.info .hint { opacity: .75; }
+.info .x { background: none; border: 0; padding: 0 2px; font-size: 13px; color: var(--muted); }
+.info .x:hover { color: var(--text); }
+.info .reset { padding: 2px 8px; font-size: 12px; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; padding: 30px; color: var(--muted); }
 .empty b { color: var(--text); font-size: 18px; }
 .status { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); color: var(--muted); font-size: 13px; white-space: nowrap; }
-.status.err { color: #ff8a80; }
+.status.err { color: var(--bad); }
 .stage.over::after { content: ''; position: absolute; inset: 10px; border: 2px dashed var(--accent); border-radius: 14px; pointer-events: none; }
 
 @media (max-width: 600px) {
   .top { padding: 8px 10px; }
+  .brand { font-size: 15px; }
   .views { top: 8px; right: 8px; }
   .info { left: 8px; bottom: 8px; }
+  .info .hint { display: none; }
   .status { top: 48px; }
 }
