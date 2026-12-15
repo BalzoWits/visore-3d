@@ -4,137 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visore 3D</title>
-<meta name="description" content="Apri un file STL, 3MF, OBJ, PLY o GLB e scopri subito se è pronto da stampare in 3D: misure, buchi nella mesh, sporgenze da supportare, pareti sottili, pezzi sospesi. I 3MF colorati si vedono a colori.">
+<meta name="description" content="Apri e guarda un file STL, 3MF, OBJ, PLY o GLB nel browser. I 3MF colorati si vedono a colori, con tutti i piatti.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5 14 5v6l-6 3.5L2 11V5z' fill='none' stroke='%23e8c27a' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M2 5l6 3.5L14 5M8 8.5v6' fill='none' stroke='%23e8c27a' stroke-width='1.2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=mxoh85vn">
+<link rel="stylesheet" href="style.css?v=mxohyqvi">
 <script src="/torna.js" defer></script>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }</script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">⬡</span> Visore 3D <small>è pronto da stampare?</small></div>
+  <div class="brand"><span class="logo">⬡</span> Visore 3D</div>
   <div class="top-right">
-    <div id="status" class="status">Apri un file per cominciare</div>
-    <button id="openTop" type="button" class="primary">Apri file…</button>
+    <select id="plate" hidden aria-label="Piatto"></select>
+    <button id="open" type="button" class="primary">Apri file…</button>
   </div>
 </header>
+<input id="file" type="file" accept=".stl,.3mf,.obj,.ply,.glb,.gltf" hidden>
 
-<main class="layout">
-  <aside class="panel">
-    <section>
-      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Apri un file 3D">
-        <b>Trascina qui un file 3D</b>
-        <span>STL · 3MF · OBJ · PLY · GLB — oppure clic per sceglierlo</span>
-        <span id="fileName" class="fname" translate="no"></span>
-      </div>
-      <input id="file" type="file" accept=".stl,.3mf,.obj,.ply,.glb,.gltf" hidden>
-      <div class="examples">
-        <span class="muted0">Prova con:</span>
-        <button type="button" data-ex="prova-difetti.stl">Pezzo con difetti</button>
-        <button type="button" data-ex="portachiavi-fantasma.3mf">3MF a due colori</button>
-      </div>
-      <label id="plateRow" hidden>Piatto
-        <select id="plate"></select>
-      </label>
-    </section>
-
-    <section>
-      <h2>Verdetto</h2>
-      <div id="verdict" class="verdict wait">—</div>
-      <ul id="checks" class="checks"></ul>
-    </section>
-
-    <section>
-      <h2>Stampante</h2>
-      <label>Modello
-        <select id="printer"></select>
-      </label>
-      <div id="customBed" class="grid3" hidden>
-        <label>X <input id="bedW" type="number" min="10" max="2000" value="256"></label>
-        <label>Y <input id="bedD" type="number" min="10" max="2000" value="256"></label>
-        <label>Z <input id="bedH" type="number" min="10" max="2000" value="256"></label>
-      </div>
-      <div class="grid2">
-        <label>Ugello <select id="nozzle"><option value="0.2">0,2 mm</option><option value="0.4" selected>0,4 mm</option><option value="0.6">0,6 mm</option><option value="0.8">0,8 mm</option></select></label>
-        <label>Materiale <select id="material"><option value="1.24">PLA</option><option value="1.27">PETG</option><option value="1.04">ABS / ASA</option><option value="1.21">TPU</option></select></label>
-      </div>
-      <label>Sporgenza massima senza supporti <b id="limitTxt">45°</b>
-        <input id="limit" type="range" min="20" max="70" step="5" value="45">
-      </label>
-    </section>
-
-    <section>
-      <h2>Orientamento</h2>
-      <div class="btns">
-        <button type="button" id="best" title="Prova le facce piane e gli assi e sceglie quella con meno sporgenze">Orientamento consigliato</button>
-        <button type="button" id="layFace" title="Clic su una faccia del modello: diventa la base">Appoggia su una faccia</button>
-      </div>
-      <div class="btns rot">
-        <button type="button" data-rot="x">X +90°</button>
-        <button type="button" data-rot="y">Y +90°</button>
-        <button type="button" data-rot="z">Z +90°</button>
-        <button type="button" id="resetPose">Originale</button>
-      </div>
-    </section>
-
-    <section>
-      <h2>Dimensioni</h2>
-      <div id="dims" class="dims">—</div>
-      <div class="scalerow">
-        <label>Scala <input id="scale" type="number" min="0.1" max="100000" step="any" value="100"> <span class="unit">%</span></label>
-        <div class="btns quick">
-          <button type="button" data-scale="2540" title="Il file era in pollici">pollici → mm</button>
-          <button type="button" data-scale="1000" title="Il file era in centimetri">cm → mm</button>
-          <button type="button" data-scale="100000" title="Il file era in metri">m → mm</button>
-        </div>
-      </div>
-      <dl id="stats" class="stats"></dl>
-    </section>
-
-    <section>
-      <h2>Esporta</h2>
-      <div class="btns">
-        <button type="button" id="dlStl" disabled title="STL nell'orientamento e nella scala attuali (senza colori)">Scarica STL orientato</button>
-        <button type="button" id="dlPng" disabled>Salva immagine</button>
-      </div>
-      <p class="note">Tutto resta nel tuo browser: il file non viene caricato da nessuna parte.</p>
-    </section>
-  </aside>
-
-  <div class="stage">
-    <canvas id="c"></canvas>
-    <div class="toolbar">
-      <div class="seg" role="tablist" id="modes">
-        <button type="button" data-mode="colori" aria-selected="true">Colori</button>
-        <button type="button" data-mode="sporgenze">Sporgenze</button>
-        <button type="button" data-mode="spessori">Spessori</button>
-        <button type="button" data-mode="pezzi">Pezzi</button>
-      </div>
-      <label class="tog"><input type="checkbox" id="showEdges" checked> Difetti</label>
-      <label class="tog"><input type="checkbox" id="showWire"> Triangoli</label>
-    </div>
-    <div class="views">
-      <button type="button" data-view="iso" title="Vista d'insieme">3D</button>
-      <button type="button" data-view="top" title="Dall'alto">Alto</button>
-      <button type="button" data-view="front" title="Di fronte">Fronte</button>
-      <button type="button" data-view="bottom" title="Da sotto">Sotto</button>
-    </div>
-    <div class="cut">
-      <span>Taglio</span>
-      <input id="cut" type="range" min="0" max="1000" value="1000" orient="vertical" aria-label="Taglio in altezza">
-      <span id="cutTxt"></span>
-    </div>
-    <div id="legend" class="legend"></div>
-    <div id="pickHint" class="pickhint" hidden>Clic sulla faccia che deve poggiare sul piatto · Esc per annullare</div>
-    <div id="empty" class="empty">
-      <div>
-        <b>Trascina qui un file 3D</b>
-        <p>Vedrai subito se si chiude bene, se ci sono sporgenze da sostenere, pareti troppo sottili o pezzi che restano sospesi, e se ci sta nella tua stampante.</p>
-      </div>
+<main class="stage">
+  <canvas id="c"></canvas>
+  <div class="views">
+    <button type="button" data-view="iso">3D</button>
+    <button type="button" data-view="top">Alto</button>
+    <button type="button" data-view="front">Fronte</button>
+    <button type="button" data-view="bottom">Sotto</button>
+  </div>
+  <div id="info" class="info" hidden></div>
+  <div id="status" class="status"></div>
+  <div id="empty" class="empty">
+    <div>
+      <b>Trascina qui un file 3D</b>
+      <p>STL · 3MF · OBJ · PLY · GLB<br>oppure <button type="button" id="open2" class="link">sceglilo dal computer</button></p>
     </div>
   </div>
 </main>
 
-<script type="module" src="js/app.js?v=mxoh85vn"></script>
+<script type="module" src="js/app.js?v=mxohyqvi"></script>
 </body>
 </html>

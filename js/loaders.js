@@ -200,7 +200,7 @@ function from3MF(buffer, plateWanted) {
   const plates = settings.plates;
   let plate = null;
   if (plates.length > 1) {
-    plate = plates.find(p => p.id === plateWanted) || plates[0];
+    plate = plates.find(p => p.id === plateWanted) || null; // nessun piatto indicato: tutti, come in Bambu Studio
   }
   const onPlate = id => !plate || plate.objects.has(id);
 
