@@ -1,9 +1,9 @@
 // Visore 3D: apre un modello 3D e lo mostra, con i colori dei 3MF e tutti i piatti.
 // Clic su un oggetto: i suoi dati; trascinando l'oggetto selezionato lo si sposta.
 import * as THREE from 'three';
-import { loadModel, DEFAULT_COLOR } from './loaders.js?v=mxoksskt';
-import { openEdges } from './mesh.js?v=mxoksskt';
-import { View } from './view.js?v=mxoksskt';
+import { loadModel, DEFAULT_COLOR } from './loaders.js?v=mxt17wiu';
+import { openEdges } from './mesh.js?v=mxt17wiu';
+import { View } from './view.js?v=mxt17wiu';
 
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 1) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
